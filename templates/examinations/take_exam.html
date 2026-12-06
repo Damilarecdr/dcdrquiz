@@ -1,0 +1,421 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ attempt.quiz.title }} | D-CDR CBT Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f3f6fb;
+    }
+
+    /* ============================
+       FIXED / STICKY EXAM HEADER
+    ============================= */
+    .exam-header {
+        background: linear-gradient(120deg, #102f52, #245987);
+        color: white;
+        border-radius: 15px;
+        padding: 16px 22px;
+        margin-bottom: 22px;
+
+        position: sticky;
+        top: 10px;
+        z-index: 1050;
+
+        box-shadow: 0 6px 20px rgba(16, 47, 82, .15);
+    }
+
+    .exam-header h3 {
+        font-weight: 800;
+        margin-bottom: 5px;
+        font-size: 22px;
+    }
+
+    .student-name {
+        color: rgba(255,255,255,.8);
+        font-size: 14px;
+    }
+
+    .timer-card {
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 12px;
+        padding: 10px 16px;
+        text-align: center;
+        min-width: 140px;
+    }
+
+    .timer-label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(255,255,255,.75);
+        margin-bottom: 3px;
+    }
+
+    #timer {
+        font-size: 27px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    /* ============================
+       QUESTION CARDS
+    ============================= */
+    .question-card {
+        border: 1px solid #e7edf5;
+        border-radius: 16px;
+        padding: 23px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(16,47,82,.04);
+        background: #fff;
+    }
+
+    .question-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        background: #eaf1f9;
+        color: #173d67;
+        font-weight: 800;
+        margin-right: 9px;
+        flex-shrink: 0;
+    }
+
+    .question-text {
+        color: #183653;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.7;
+    }
+
+    .question-marks {
+        display: inline-block;
+        background: #fff4d9;
+        color: #98701b;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 12px;
+    }
+
+    /* ============================
+       ANSWER OPTIONS
+    ============================= */
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 15px;
+        border: 1px solid #e3e9f1;
+        border-radius: 11px;
+        margin-top: 11px;
+        cursor: pointer;
+        transition: .2s ease;
+        background: #fff;
+    }
+
+    .option-label:hover {
+        background: #f5f9fd;
+        border-color: #9bb5d1;
+    }
+
+    .option-label:has(input:checked) {
+        background: #edf5ff;
+        border-color: #245987;
+        box-shadow: 0 0 0 2px rgba(36,89,135,.08);
+    }
+
+    .option-label input {
+        margin-top: 4px;
+        accent-color: #173d67;
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+    }
+
+    .option-text {
+        color: #35465b;
+        line-height: 1.6;
+    }
+
+    .option-letter {
+        font-weight: 800;
+        color: #173d67;
+        margin-right: 5px;
+    }
+
+    /* ============================
+       SUBMISSION SECTION
+    ============================= */
+    .submit-section {
+        background: #fff;
+        border: 1px solid #e7edf5;
+        border-radius: 15px;
+        padding: 22px;
+        margin-top: 25px;
+        text-align: center;
+    }
+
+    .submit-btn {
+        background: #173d67;
+        border-color: #173d67;
+        padding: 12px 30px;
+        font-weight: 700;
+        border-radius: 10px;
+    }
+
+    .submit-btn:hover {
+        background: #245987;
+        border-color: #245987;
+    }
+
+    .warning-text {
+        color: #7b8798;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    /* ============================
+       MOBILE RESPONSIVENESS
+    ============================= */
+    @media (max-width: 576px) {
+        .exam-header {
+            padding: 13px 15px;
+            top: 5px;
+            border-radius: 12px;
+        }
+
+        .exam-header h3 {
+            font-size: 18px;
+        }
+
+        .student-name {
+            font-size: 12px;
+        }
+
+        .timer-card {
+            margin-top: 12px;
+            width: 100%;
+            min-width: unset;
+            padding: 8px;
+        }
+
+        #timer {
+            font-size: 24px;
+        }
+
+        .question-card {
+            padding: 17px;
+        }
+
+        .question-text {
+            font-size: 15px;
+        }
+
+        .option-label {
+            padding: 12px;
+            gap: 9px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ============================
+     EXAMINATION HEADER
+============================= -->
+<div class="exam-header">
+    <div class="row align-items-center">
+
+        <div class="col-md-8">
+
+            <span class="badge bg-light text-dark mb-2">
+                <i class="bi bi-pencil-square me-1"></i>
+                ONLINE EXAMINATION
+            </span>
+
+            <h3>{{ attempt.quiz.title }}</h3>
+
+            <div class="student-name">
+                <i class="bi bi-person-circle me-1"></i>
+                {{ attempt.student.full_name }}
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="timer-card ms-md-auto">
+
+                <span class="timer-label">
+                    <i class="bi bi-clock me-1"></i>
+                    Time Remaining
+                </span>
+
+                <span id="timer">00:00</span>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ============================
+     EXAMINATION FORM
+============================= -->
+<form method="post" id="exam-form">
+
+    {% csrf_token %}
+
+    {% for q in questions %}
+
+        <div class="card question-card">
+
+            <!-- Question Heading -->
+            <div class="d-flex align-items-start">
+
+                <span class="question-number">
+                    {{ forloop.counter }}
+                </span>
+
+                <div class="flex-grow-1">
+
+                    <div class="question-text">
+                        {{ q.text|linebreaksbr }}
+                    </div>
+
+                    <span class="question-marks">
+                        <i class="bi bi-award me-1"></i>
+                        {{ q.marks }} mark(s)
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Answer Options -->
+            <div class="mt-3">
+
+                {% for option in q.options.all %}
+
+                    <label class="option-label">
+
+                        <input
+                            type="radio"
+                            name="question_{{ q.id }}"
+                            value="{{ option.id }}"
+                            {% if saved.q.id == option.id %}checked{% endif %}
+                        >
+
+                        <span class="option-text">
+
+                            <span class="option-letter">
+                                {{ option.label }}.
+                            </span>
+
+                            {{ option.text }}
+
+                        </span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    {% endfor %}
+
+
+    <!-- ============================
+         SUBMIT EXAM
+    ============================= -->
+    <div class="submit-section">
+
+        <i class="bi bi-check-circle fs-2 text-success"></i>
+
+        <h5 class="fw-bold mt-2">Ready to Submit?</h5>
+
+        <p class="warning-text">
+            Review your answers before submitting.
+            You cannot make changes after submission.
+        </p>
+
+        <button
+            type="submit"
+            class="btn btn-primary submit-btn"
+            name="submit_exam"
+            value="1"
+            onclick="return confirm('Are you sure you want to submit your examination?')"
+        >
+
+            <i class="bi bi-send me-2"></i>
+            Submit Examination
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    let seconds = {{ remaining }};
+    const out = document.getElementById('timer');
+    const form = document.getElementById('exam-form');
+
+    let timerInterval;
+
+    function tick() {
+
+        let minutes = Math.floor(seconds / 60);
+        let secs = seconds % 60;
+
+        out.textContent =
+            `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (seconds <= 0) {
+
+            clearInterval(timerInterval);
+
+            out.textContent = "00:00";
+
+            // Automatically submit when time expires
+            const input = document.createElement('input');
+
+            input.type = 'hidden';
+            input.name = 'submit_exam';
+            input.value = '1';
+
+            form.appendChild(input);
+
+            form.submit();
+
+            return;
+        }
+
+        seconds--;
+    }
+
+    tick();
+
+    timerInterval = setInterval(tick, 1000);
+</script>
+{% endblock %}
